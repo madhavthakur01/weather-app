@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Glass Weather Dashboard | Polyprep</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --p-orange: #F39221;
+            --p-dark: #0B0B0C;
+            --transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* 🧊 Glassmorphism Style */
+        .weather-card {
+            background: rgba(255, 255, 255, 0.15); 
+            backdrop-filter: blur(10px); 
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2); 
+            border-radius: 32px;
+            padding: 40px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: var(--transition);
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .weather-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Input styling */
+        .glass-input {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            color: white !important;
+            border-radius: 50rem 0 0 50rem !important;
+            padding: 12px 25px;
+            box-shadow: none !important;
+        }
+
+        .glass-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .check-btn {
+            background: #007bff; 
+            border: none;
+            color: white;
+            padding: 0 25px;
+            font-weight: 700;
+            border-radius: 0 50rem 50rem 0 !important;
+            transition: background-color 0.3s ease;
+        }
+
+        .check-btn:hover {
+            background: #0056b3;
+        }
+
+        /* Weather Details */
+        .weather-icon {
+            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.4));
+            margin-bottom: 15px;
+        }
+
+        .weather-temp {
+            font-size: 5rem;
+            font-weight: 800;
+            margin: 0;
+            line-height: 1;
+        }
+
+        .weather-city {
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .detail-box {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex: 1;
+        }
+
+        .detail-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.6;
+        }
+
+        /* --- Dynamic Background Tints --- */
+        .cold {
+            background: rgba(175, 220, 255, 0.15); 
+            border: 1px solid rgba(175, 220, 255, 0.3); 
+        }
+
+        .normal {
+            background: rgba(100, 255, 100, 0.1); 
+            border: 1px solid rgba(100, 255, 100, 0.3); 
+        }
+
+        .hot {
+            background: rgba(255, 150, 100, 0.15); 
+            border: 1px solid rgba(255, 150, 100, 0.3); 
+        }
+
+        /* Cursor Glow Overlay */
+        #cursor-glow {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(243, 146, 33, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor-glow"></div>
+
+    <div class="container d-flex justify-content-center px-3">
+        <div class="weather-card" data-aos="zoom-in">
+            
+            <!-- Search Bar -->
+            <div class="input-group mb-4">
+                <input id="text" type="text" class="form-control glass-input" placeholder="Enter City Name...">
+                <button class="btn check-btn" type="button" onclick="ch()">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+
+            <!-- Main Display -->
+            <div class="weather-main py-3">
+                <div id="icon-wrapper" class="weather-icon d-flex justify-content-center">
+                    <i data-lucide="sun" class="text-warning" style="width: 120px; height: 120px;"></i>
+                </div>
+                <h1 class="weather-temp">-- °C</h1>
+                <h2 class="weather-city">SEARCH CITY</h2>
+            </div>
+
+            <!-- Details Section -->
+            <div class="d-flex gap-3 pt-4 border-top border-white border-opacity-10">
+                <div class="detail-box">
+                    <i data-lucide="droplets" class="text-info mb-2"></i>
+                    <span class="detail-value">--%</span>
+                    <span class="detail-label">Humidity</span>
+                </div>
+                <div class="detail-box">
+                    <i data-lucide="wind" class="text-success mb-2"></i>
+                    <span class="detail-value">-- KM/H</span>
+                    <span class="detail-label">Wind Speed</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        // AOS Animation
+        AOS.init({ duration: 1000, once: true });
+
+        // Input Enter Key Support
+        document.getElementById("text").addEventListener("keydown", e => {
+            if (e.key === "Enter") ch();
+        });
+
+        // Lucide Icon Mapping
+        const ICON_MAP = {
+            Clear: { icon: 'sun', color: '#F39221' },
+            Clouds: { icon: 'cloud', color: '#cbd5e1' },
+            Rain: { icon: 'cloud-rain', color: '#60a5fa' },
+            Drizzle: { icon: 'cloud-drizzle', color: '#93c5fd' },
+            Snow: { icon: 'snowflake', color: '#ffffff' },
+            Mist: { icon: 'cloud-fog', color: '#94a3b8' },
+            Haze: { icon: 'cloud-fog', color: '#94a3b8' },
+            Fog: { icon: 'cloud-fog', color: '#94a3b8' },
+            Thunderstorm: { icon: 'cloud-lightning', color: '#fbbf24' }
+        };
+
+        async function ch() {
+            const cityInput = document.getElementById("text");
+            const city = cityInput.value.trim();
+            
+            if (!city) {
+                alert("Please enter city name");
+                return;
+            }
+
+            // Using the API key you provided
+            const API_KEY = "924b8191bc8f4c58f55831106c529461"; 
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=${API_KEY}`;
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error("City not found");
+
+                const data = await res.json();
+
+                // Update UI Text
+                document.querySelector(".weather-temp").innerText = `${Math.round(data.main.temp)} °C`;
+                document.querySelector(".weather-city").innerText = data.name.toUpperCase();
+                
+                const detailValues = document.querySelectorAll(".detail-value");
+                detailValues[0].innerText = `${data.main.humidity}%`;
+                detailValues[1].innerText = `${Math.round(data.wind.speed * 3.6)} KM/HR`;
+
+                // Update Icon using Lucide (Instead of local PNGs)
+                const condition = data.weather[0].main;
+                const iconConfig = ICON_MAP[condition] || ICON_MAP.Clear;
+                const iconWrapper = document.getElementById("icon-wrapper");
+                
+                iconWrapper.innerHTML = `<i data-lucide="${iconConfig.icon}" style="width: 120px; height: 120px; color: ${iconConfig.color}"></i>`;
+                lucide.createIcons();
+
+                // Background tint by temperature (As per your request)
+                const card = document.querySelector(".weather-card");
+                const temp = data.main.temp;
+
+                card.classList.remove("cold", "normal", "hot");
+
+                if (temp < 10) {
+                    card.classList.add("cold");
+                }
+                else if (temp < 25) {
+                    card.classList.add("normal");
+                }
+                else {
+                    card.classList.add("hot");
+                }
+
+            } catch (err) {
+                alert("City not found");
+                console.error(err);
+            }
+        }
+
+        // Initialize Lucide icons on load
+        lucide.createIcons();
+
+        // Cursor Glow Effect
+        const glow = document.getElementById('cursor-glow');
+        document.addEventListener('mousemove', (e) => {
+            glow.style.left = e.clientX + 'px';
+            glow.style.top = e.clientY + 'px';
+        });
+    </script>
+</body>
+</html>

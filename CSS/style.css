@@ -1,0 +1,116 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    /* Add a nice dark gradient background for the glass to stand out */
+    background: linear-gradient(135deg, #1e293b, #0f172a); 
+}
+
+/* Custom Body Class for Glass Effect */
+.bg-dark-gradient {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+}
+
+/* 🧊 The Glassmorphism Effect */
+.weather-card {
+    /* 1. Partially transparent background */
+    background: rgba(255, 255, 255, 0.15); 
+    
+    /* 2. The core "frosted glass" blur effect */
+    backdrop-filter: blur(10px); 
+    -webkit-backdrop-filter: blur(10px); /* For better browser compatibility */
+    
+    /* 3. Subtle light border */
+    border: 1px solid rgba(255, 255, 255, 0.2); 
+    
+    /* 4. Shadow for depth */
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+
+    transition: all 0.6s ease;
+}
+
+.weather-icon {
+    width: 150px;
+    height: 150px;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.5)); /* Make icon pop */
+}
+
+/* Style for the Input field to match the glass style */
+.glass-input {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: white !important; /* Text color */
+}
+
+/* Placeholder color for the glass input */
+.glass-input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Focus state of the glass input */
+.glass-input:focus {
+    background: rgba(255, 255, 255, 0.2);
+    box-shadow: none !important;
+}
+
+/* Search Button */
+.check-btn {
+    background: #007bff; /* Use a distinct, vibrant color */
+    border-color: #007bff;
+    transition: background-color 0.3s ease;
+}
+
+.check-btn:hover {
+    background: #0056b3;
+    border-color: #0056b3;
+}
+
+.input-group > .form-control.rounded-pill-start {
+    border-radius: 50rem 0 0 50rem !important;
+}
+
+.input-group > .check-btn.rounded-pill-end {
+    border-radius: 0 50rem 50rem 0 !important;
+}
+
+.detail-icon {
+    width: 40px;
+}
+
+.detail-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+
+
+/* --- Dynamic Backgrounds (Optional but good for contrast) --- */
+
+/* 🌬️ Cold */
+.cold {
+    background: rgba(175, 220, 255, 0.15); /* Lighter blue tint */
+    backdrop-filter: blur(10px); 
+    border: 1px solid rgba(175, 220, 255, 0.3); 
+    color: #f8fafc; /* Keep text light for contrast */
+}
+
+/* 🌤️ Pleasant */
+.normal {
+    background: rgba(100, 255, 100, 0.1); /* Greenish tint */
+    backdrop-filter: blur(10px); 
+    border: 1px solid rgba(100, 255, 100, 0.3); 
+    color: #f8fafc;
+}
+
+/* 🔥 Hot */
+.hot {
+    background: rgba(255, 150, 100, 0.15); /* Orange/Red tint */
+    backdrop-filter: blur(10px); 
+    border: 1px solid rgba(255, 150, 100, 0.3); 
+    color: #f8fafc;
+}
